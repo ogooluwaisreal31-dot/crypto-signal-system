@@ -1,10 +1,18 @@
 export function calculateRSI(values, period = 14) {
-  if (!Array.isArray(values) || values.length < period + 1) {
-    return [];
+  if (!Array.isArray(values)) {
+    throw new Error('Values must be an array');
   }
 
   if (!Number.isInteger(period) || period <= 0) {
     throw new Error('Period must be a positive integer');
+  }
+
+  if (values.some(value => !Number.isFinite(value))) {
+    throw new Error('Values must contain only finite numbers');
+  }
+
+  if (values.length < period + 1) {
+    return [];
   }
 
   let gains = 0;
@@ -29,7 +37,6 @@ export function calculateRSI(values, period = 14) {
     if (gain === 0) return 0;
 
     const rs = gain / loss;
-
     return 100 - (100 / (1 + rs));
   }
 
@@ -41,11 +48,8 @@ export function calculateRSI(values, period = 14) {
     const gain = Math.max(change, 0);
     const loss = Math.max(-change, 0);
 
-    avgGain =
-      (avgGain * (period - 1) + gain) / period;
-
-    avgLoss =
-      (avgLoss * (period - 1) + loss) / period;
+    avgGain = (avgGain * (period - 1) + gain) / period;
+    avgLoss = (avgLoss * (period - 1) + loss) / period;
 
     rsi.push(getRSI(avgGain, avgLoss));
   }
